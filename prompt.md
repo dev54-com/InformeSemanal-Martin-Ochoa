@@ -43,11 +43,48 @@ Para cada novedad registrá: **título** (con link) y bullet de 1-2 líneas expl
 
 ### 4. YouTube
 
-Leé `youtube-channels.md`. Para cada canal listado:
+Leé `youtube-channels.md`. Cada canal tiene su `channel_id` ya resuelto.
 
-- Hacé `WebFetch` a la URL del canal o búsqueda específica.
-- Listá hasta 3 videos publicados en los últimos 7 días, con: título (link), duración aproximada, 1 línea de qué trata.
-- Si el archivo no tiene canales activos, omití la sección entera.
+**No uses `WebFetch` sobre `youtube.com/@handle`** — la página renderea con JS y
+viene truncada antes del listado de uploads. Usá el RSS público de cada canal:
+
+```
+https://www.youtube.com/feeds/videos.xml?channel_id=<channel_id>
+```
+
+Devuelve XML con los últimos ~15 videos, cada uno con `<title>`, `<link href=...>`,
+`<yt:videoId>`, `<published>` (ISO 8601 UTC) y `<media:description>`. Es texto
+plano, lo podés bajar con `curl` en la `Bash` tool y parsearlo con regex/grep.
+
+Para cada canal de `youtube-channels.md`:
+
+1. Bajá el feed con `curl -sL "https://www.youtube.com/feeds/videos.xml?channel_id=${CHID}"`.
+2. Extraé las entradas `<entry>...</entry>`.
+3. Filtrá por `<published>` ≥ `fecha_inicio` (los últimos 7 días).
+4. Reportá hasta 3 videos por canal: **título** (link al `watch?v=...`), fecha de publicación, 1 línea sobre el tema (sacala del título o de la primera frase de `media:description`).
+5. Si un canal no tiene videos en la ventana de 7 días, **omitilo por completo**: no debe aparecer ni el nombre del canal, ni "sin videos", ni un bullet vacío. La sección YouTube sólo lista canales que sí publicaron algo en estos 7 días.
+
+   Ejemplo correcto si sólo Nick Chapsas y Hussein Nasser publicaron esta semana:
+
+   ```
+   ## YouTube
+
+   ### Nick Chapsas
+   - **Título del video** (link) — 2026-04-29 — descripción.
+
+   ### Hussein Nasser
+   - **Título del video** (link) — 2026-04-30 — descripción.
+   ```
+
+   Mal: incluir un `### Raw Coding\n_sin novedades_` o cualquier mención de los canales que no publicaron.
+
+6. Si **ningún** canal tuvo publicaciones esta semana, escribí debajo del header `## YouTube` una sola línea: "Sin novedades en los canales monitoreados esta semana".
+
+**Sobre repetidos:** este flujo no mantiene memoria de videos ya enviados. El
+filtro es puramente por fecha (`published ≥ hoy - 7 días` en UTC). En condiciones
+normales el cron corre cada domingo a las 23:00 UTC, así que cada video aparece
+una sola vez. Si una corrida se salta o se atrasa, puede haber solapamiento o
+huecos — está aceptado.
 
 ### 5. Recitales en Argentina
 
@@ -56,7 +93,9 @@ Leé `concerts/bands.md`. Para cada banda:
 - `WebSearch` sobre fechas de recitales en Argentina (cualquier ciudad).
 - Si hay tour anunciado en Latinoamérica pero sin Argentina aún, anotalo igual.
 - Mostrá: **banda**, fecha (si la hay), ciudad/venue, link a la fuente.
-- Si una banda no tiene novedades, omitirla del informe (no escribir "sin novedades" para cada una).
+- **Filtrá fechas pasadas:** sólo incluí recitales con fecha ≥ `fecha_hoy` (UTC). Si el único dato disponible para una banda es una fecha que ya pasó, descartala como si no tuviera novedades. Las fechas TBA / "próximamente" / sin fecha confirmada se incluyen igual (no se pueden filtrar).
+- Si una banda no tiene novedades a futuro, **omitirla por completo** del informe: no debe aparecer ni el nombre de la banda, ni "sin novedades", ni un bullet vacío.
+- Si **ninguna** banda tiene fechas a futuro o tours anunciados, escribí debajo del header `## Recitales en Argentina` una sola línea: "Sin novedades en las bandas monitoreadas esta semana".
 
 ### 6. Compilar el informe
 
