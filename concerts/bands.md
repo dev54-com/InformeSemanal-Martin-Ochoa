@@ -13,6 +13,8 @@
 - Steven Wilson
 - Porcupine Tree
 - Symphony X
+- Lisandro Aristimuño
+- Raly Barrionuevo
 
 ## Qué buscar
 

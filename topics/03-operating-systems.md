@@ -10,6 +10,15 @@
 - Cambios en apt, systemd, kernel mainline
 - Backports relevantes
 
+### Proxmox
+- Releases estables, point releases, security advisories
+- Novedades importantes, tambien acerca de Proxmox Backup Server
+
+### PFSense
+- Releases estables, point releases, security advisories
+- Novedades importantes
+
+
 ### Windows 11
 - 24H2 / 25H1 / 25H2 features y release notes
 - Patch Tuesday (sólo si hay cosas relevantes para devs/admins)
